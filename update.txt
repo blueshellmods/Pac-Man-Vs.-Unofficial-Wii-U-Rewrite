@@ -1,0 +1,12 @@
+version=0.2.1
+url=https://github.com/blueshellmods/Pac-Man-Vs.-Unofficial-Wii-U-Rewriter/releases/download/v0.2.1/PacManVsTest.wuhb
+changelog:
+# What's new in 0.2.1
+- Added an in-game updater with a changelog popup.
+- Online play is locked while a newer version is available.
+- Hats now sit on Pac-Man's right side when he goes up, same as going down.
+- Redesigned the title screen buttons.
+- Game over screen: ghosts moved down, removed the Press A text.
+
+# Older versions
+- 0.2.0: first public build.
