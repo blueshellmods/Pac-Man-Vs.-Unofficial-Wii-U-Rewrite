@@ -21,10 +21,13 @@ Check the [Releases](../../releases) page for downloadable builds.
 
 ## Screenshots
 
-<img width="5712" height="4284" alt="IMG_3598" src="https://github.com/user-attachments/assets/d0f57a33-af83-4962-b61e-4bfdef53d9ef" />
-<img width="4032" height="2432" alt="IMG_3601" src="https://github.com/user-attachments/assets/bbb984fa-f629-47e6-9d56-0f11a0cdf5fb" />
-<img width="5712" height="4284" alt="IMG_3600" src="https://github.com/user-attachments/assets/22d80f12-c087-4276-be22-3af1fd023006" />
-<img width="5712" height="4284" alt="IMG_3599" src="https://github.com/user-attachments/assets/ab7b05a7-1b27-4ece-b217-28b92a4be87b" />
+<img width="4032" height="2432" alt="IMG_3601" src="https://github.com/user-attachments/assets/65ef2a1d-c151-4476-8b9c-5ee63746b860" />
+<img width="1280" height="720" alt="2026-12-15_19 16 49 742_TV" src="https://github.com/user-attachments/assets/d580f11a-0d74-4a9c-9959-a516aca33955" />
+<img width="1280" height="720" alt="2026-12-15_17 22 16 243_TV" src="https://github.com/user-attachments/assets/9b4aae1f-9f30-4a11-a682-7d598afe42df" />
+<img width="1280" height="720" alt="2026-12-15_17 22 25 771_TV" src="https://github.com/user-attachments/assets/31a614b7-d724-4c51-a5ec-2cdff6cad65b" />
+<img width="1280" height="720" alt="2026-12-15_19 16 27 377_TV" src="https://github.com/user-attachments/assets/eb73fa9e-7c67-4b69-a563-1fde47f06fc8" />
+
+
 
 ## Community
 
