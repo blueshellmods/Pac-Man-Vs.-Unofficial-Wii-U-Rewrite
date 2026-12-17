@@ -15,7 +15,7 @@ Brings the multiplayer experience of Pac-Man VS to the Wii U while also adding n
 
 ## Download
 
-**Latest release:** v0.2.1 BETA
+**Latest release:** v0.2.2 BETA
 
 Check the [Releases](../../releases) page for downloadable builds.
 
