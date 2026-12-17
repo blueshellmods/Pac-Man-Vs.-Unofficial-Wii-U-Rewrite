@@ -1,10 +1,10 @@
-# PAC-MAN VS U
+# Pac-Man Vs.
 
 A fan-made, unofficial Wii U rewrite of Pac-Man VS.
 
 ## About
 
-Brings the multiplayer experience of Pac-Man VS to the Wii U while also adding new features like cosmetics, custom maps, and ONLINE.
+Brings the multiplayer experience of Pac-Man VS to the Wii U while also adding new features like cosmetics, custom maps, and an ONLINE mode.
 
 ## Features
 
@@ -15,7 +15,7 @@ Brings the multiplayer experience of Pac-Man VS to the Wii U while also adding n
 
 ## Download
 
-**Latest release:** v0.2.0 BETA
+**Latest release:** v0.2.1 BETA
 
 Check the [Releases](../../releases) page for downloadable builds.
 
