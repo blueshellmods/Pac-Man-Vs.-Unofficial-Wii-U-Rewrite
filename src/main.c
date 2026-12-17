@@ -4471,8 +4471,8 @@ static void online_button(int b) {
    On launch a worker thread downloads UPD_INFO_URL (a tiny text file in the GitHub repo, see update.txt) and compares its version with APP_VERSION.
    If the repo has a newer one: a popup with the (scrollable) changelog opens on the title screen, A downloads the new .wuhb, and ONLINE stays locked
    until the game has been updated. Press Y on the title screen to reopen the popup at any time. Needs libcurl (HAVE_CURL, set by CMake). */
-#define APP_VERSION   "0.2.0"
-#define UPD_INFO_URL  "https://raw.githubusercontent.com/blueshellmods/Pac-Man-Vs.-Unofficial-Wii-U-Rewriter/main/update.txt"
+#define APP_VERSION   "0.2.1"
+#define UPD_INFO_URL  "https://raw.githubusercontent.com/blueshellmods/Pac-Man-Vs.-Unofficial-Wii-U-Rewrite/main/update.txt"
 #define UPD_URL_PREFIX "https://github.com/blueshellmods/"   /* the download link in update.txt has to start with this, anything else is ignored */
 #define UPD_APPS_DIR  "fs:/vol/external01/wiiu/apps/"
 #define UPD_TMP_FILE  UPD_APPS_DIR "PacManVsTest/update.tmp"
@@ -5063,21 +5063,27 @@ if (i == 2 ? opt_fps : opt_3d) mm_check(ren, box);
 mm_text(ren, (float)(ox + MM_PAD), 660.0f, 40.0f / FONT_CAP, "BACK", 255, sel_row == rows ? 255 : 196, sel_row == rows ? 255 : 0);
 }
 static void mm_draw_options(SDL_Renderer *ren, int ox) { mm_draw_options_n(ren, ox, 4, opt_sel); }
-static void mm_draw_about(SDL_Renderer *ren, int ox) {
-static const char *L[] = { "[Game made by]", "blueshellmods", "", "[Original game characters", "and assets]", "NAMCO BANDAI Games Inc.", "",
-"Pac-Man Vs. designed by", "Nintendo Co., Ltd.", "", "[Pac-Man vectors]", "Crazy-Otto on DeviantArt",
-"", "[Pac-Man Reimagined", "sprites]", "Pac-Stick on DeviantArt" };
-float f = fit_f("Crazy-Otto on DeviantArt", (float)(MM_PANEL_W - 2 * MM_PAD)), f2 = fit_f("Pac-Stick on DeviantArt", (float)(MM_PANEL_W - 2 * MM_PAD));
-if (f2 < f) f = f2;
-if (f > 1.1f) f = 1.1f;
-float lh = FONT_CAP * f * 2.0f;
-for (int i = 0; i < 16; i++) {
-if (!L[i][0]) continue;
-float cy = 48.0f + lh * (float)i;
-if (i == 1) draw_text_f(ren, (float)(ox + MM_PAD), cy, f, L[i], MM_OXFORD, 255);
-else        draw_text_f(ren, (float)(ox + MM_PAD), cy, f, L[i], 255, 255, 255, 255);
+static void mm_draw_about(SDL_Renderer *ren, int ox) {   /* credits as five small cards: yellow caption + white name, smaller text so everything fits the panel */
+static const char *HEAD[5] = { "GAME MADE BY", "ORIGINAL GAME CHARACTERS AND ASSETS", "PAC-MAN VS. DESIGNED BY", "PAC-MAN VECTORS", "PAC-MAN REIMAGINED SPRITES" };
+static const char *NAME[5] = { "blueshellmods", "NAMCO BANDAI Games Inc.", "Nintendo Co., Ltd.", "Crazy-Otto on DeviantArt", "Pac-Stick on DeviantArt" };
+const int bx = ox + MM_PAD, bw = MM_PANEL_W - 2 * MM_PAD, inner = bw - 48;
+mm_text(ren, (float)bx, 52.0f, 40.0f / FONT_CAP, "ABOUT", 255, 230, 0);
+SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+for (int i = 0; i < 5; i++) {
+SDL_Rect c = { bx, 96 + 98 * i, bw, 86 };
+SDL_Rect shd = { c.x + 3, c.y + 5, c.w, c.h };
+menu_pill(ren, shd, 18, 1, 90, 30, 0, 90, 90, 30, 0, 90);   /* soft drop shadow */
+menu_pill(ren, c, 18, 3, MM_RED, 255, MM_NAVY, 238);
+float hf = fminf(15.0f / FONT_CAP, fit_f(HEAD[i], (float)inner));
+float nf = fminf(26.0f / FONT_CAP, fit_f(NAME[i], (float)inner));
+draw_text_f(ren, (float)(c.x + 24), (float)(c.y + 27), hf, HEAD[i], 250, 196, 0, 255);
+if (i == 0) draw_text_f(ren, (float)(c.x + 24), (float)(c.y + 60), nf, NAME[i], 255, 230, 0, 255);   /* the creator's name stands out */
+else        draw_text_f(ren, (float)(c.x + 24), (float)(c.y + 60), nf, NAME[i], 255, 255, 255, 255);
 }
-mm_text(ren, (float)(ox + MM_PAD), 660.0f, 40.0f / FONT_CAP, "BACK", 255, 255, 255);
+char vb[64]; snprintf(vb, sizeof vb, "VERSION %s  -  UNOFFICIAL FAN PROJECT", APP_VERSION);
+draw_text_f(ren, (float)bx, 618.0f, fminf(15.0f / FONT_CAP, fit_f(vb, (float)bw)), vb, 255, 255, 255, 255);
+SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+mm_text(ren, (float)(ox + MM_PAD), 664.0f, 40.0f / FONT_CAP, "BACK", 255, 255, 255);
 }
 #define MMT_SCALE 1.25f   /* the title screen draws its orange bar 25% bigger than the other menus so the six buttons have room */
 #define MMT_W  ((int)((float)MM_TRI_W * MMT_SCALE))
@@ -5662,6 +5668,35 @@ static void ach_draw_popup(SDL_Renderer *ren) {
     char rw[48]; ach_reward_text(ach_pop, rw, sizeof rw);
     if (rw[0]) draw_text_f(ren, tx, (float)(r.y + 72), fminf(18.0f / FONT_CAP, fit_f(rw, mw)), rw, 190, 235, 255, 255);
     else       draw_text_f(ren, tx, (float)(r.y + 72), fminf(16.0f / FONT_CAP, fit_f(d->desc, mw)), d->desc, 190, 190, 190, 255);
+    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+}
+
+/* ---- controller lost during a local match: the game drops back to the main menu and a banner says which controller it was ---- */
+#define DISC_SHOW_MS 6000
+static char   disc_l1[64] = "", disc_l2[64] = "";   /* banner text (filled by controller_lost) */
+static bool   disc_pending = false;                  /* a controller dropped out: go to the menu as soon as no fade is running */
+static bool   disc_show = false;                     /* banner armed; it starts its timer once the main menu is up */
+static Uint32 disc_t0 = 0;
+static void draw_disc_notice(SDL_Renderer *ren) {
+    if (!disc_show) return;
+    if (state != ST_MENU) { if (disc_t0) { disc_show = false; disc_t0 = 0; } return; }   /* the player already moved on */
+    Uint32 now = SDL_GetTicks();
+    if (!disc_t0) disc_t0 = now;
+    Uint32 el = now - disc_t0;
+    if (el > DISC_SHOW_MS) { disc_show = false; disc_t0 = 0; return; }
+    float k = 1.0f;
+    if (el < 250) k = (float)el / 250.0f;
+    else if (el > DISC_SHOW_MS - 400) k = (float)(DISC_SHOW_MS - el) / 400.0f;
+    k = k * k * (3.0f - 2.0f * k);   /* slides in from the top, then back out */
+    const int W = 760, H = 116;
+    SDL_Rect r = { (SCREEN_W - W) / 2, (int)lerpf(-(float)H - 12.0f, 24.0f, k), W, H };
+    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+    SDL_Rect shd = { r.x + 4, r.y + 7, r.w, r.h };
+    menu_pill(ren, shd, 26, 1, 0, 0, 0, 110, 0, 0, 0, 110);
+    menu_pill(ren, r, 26, 5, MM_RED, 255, MM_NAVY, 248);
+    float f1 = fminf(34.0f / FONT_CAP, fit_f(disc_l1, (float)(W - 70))), f2 = fminf(24.0f / FONT_CAP, fit_f(disc_l2, (float)(W - 70)));
+    draw_text_cf(ren, (float)(SCREEN_W / 2), (float)(r.y + 44), f1, disc_l1, 250, 196, 0, 255);
+    draw_text_cf(ren, (float)(SCREEN_W / 2), (float)(r.y + 88), f2, disc_l2, 255, 255, 255, 255);
     SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
 }
 
@@ -7174,6 +7209,117 @@ if (dir == 0) { menu_hold_dir = 0; menu_hold_t = 0; }
 else if (dir != menu_hold_dir) { menu_hold_dir = dir; menu_hold_t = 0; opt_adjust(dir, true); }
 else { menu_hold_t++; if (menu_hold_t > 20 && menu_hold_t % 4 == 0) opt_adjust(dir, false); }
 }
+/* ---- GamePad pause look: same orange side panel, but with a header plaque, title-screen style capsule buttons (each with a one-line
+   description), slider / tick rows for the options page and a button hint bar at the bottom ---- */
+static void pp_button(SDL_Renderer *ren, SDL_Rect r, const char *label, const char *sub, bool sel, float f) {
+if (sel) { r.x -= 8; r.w += 16; }   /* the highlighted capsule grows a little */
+SDL_Rect shd = { r.x + 3, r.y + 6, r.w, r.h };
+menu_pill(ren, shd, r.h / 2, 1, 90, 30, 0, 110, 90, 30, 0, 110);   /* soft drop shadow */
+float cy = sub ? (float)r.y + (float)r.h * 0.37f : (float)r.y + (float)r.h * 0.5f;
+float sy = (float)r.y + (float)r.h * 0.74f, sf = 17.0f / FONT_CAP;
+if (sel) {
+bool white = mm_flash_white();   /* flashes white <-> yellow like the title menu */
+menu_pill(ren, r, r.h / 2, 4, MM_NAVY, 255, white ? 255 : 250, white ? 255 : 196, white ? 255 : 0, 255);
+draw_text_f(ren, (float)r.x + 34.0f, cy, f, label, MM_NAVY, 255);
+if (sub) draw_text_f(ren, (float)r.x + 34.0f, sy, sf, sub, MM_NAVY, 210);
+draw_text_f(ren, (float)(r.x + r.w) - 50.0f, (float)r.y + (float)r.h * 0.5f, f * 0.85f, ">", MM_NAVY, 255);
+} else {
+menu_pill(ren, r, r.h / 2, 3, MM_RED, 255, MM_NAVY, 238);
+draw_text_f(ren, (float)r.x + 34.0f, cy, f, label, 250, 196, 0, 255);
+if (sub) draw_text_f(ren, (float)r.x + 34.0f, sy, sf, sub, 205, 205, 240, 255);
+}
+}
+static void pp_option_row(SDL_Renderer *ren, SDL_Rect r, const char *name, int val, bool is_check, bool sel, float f) {
+if (sel) { r.x -= 8; r.w += 16; }
+SDL_Rect shd = { r.x + 3, r.y + 6, r.w, r.h };
+menu_pill(ren, shd, r.h / 2, 1, 90, 30, 0, 110, 90, 30, 0, 110);
+bool white = sel && mm_flash_white();
+if (sel) menu_pill(ren, r, r.h / 2, 4, MM_NAVY, 255, white ? 255 : 250, white ? 255 : 196, white ? 255 : 0, 255);
+else     menu_pill(ren, r, r.h / 2, 3, MM_RED, 255, MM_NAVY, 238);
+float cy = (float)r.y + (float)r.h * 0.5f;
+draw_text_f(ren, (float)r.x + 32.0f, cy, f, name, sel ? 24 : 250, sel ? 16 : 196, sel ? 104 : 0, 255);
+if (is_check) {
+SDL_Rect box = { r.x + r.w - 32 - 46, r.y + (r.h - 46) / 2, 46, 46 };
+if (sel) menu_pill(ren, box, 10, 3, MM_NAVY, 255, MM_NAVY, 255); else menu_pill(ren, box, 10, 3, 250, 196, 0, 255, 10, 6, 50, 255);
+if (val) mm_check(ren, box);
+return;
+}
+char buf[8]; snprintf(buf, sizeof buf, "%03d", val);
+float vw = text_wf("100", f);
+int vx = r.x + r.w - 30 - (int)vw, tx0 = r.x + 32 + 200, tx1 = vx - 22;
+SDL_Rect tr = { tx0, (int)cy - 5, tx1 - tx0, 10 };
+if (sel) color(ren, MM_NAVY); else color(ren, 66, 54, 150);
+SDL_RenderFillRect(ren, &tr);
+int kx = tx0 + (tx1 - tx0) * val / 100;
+SDL_Rect fl = { tx0, (int)cy - 5, kx - tx0, 10 };
+if (sel) color(ren, MM_RED); else color(ren, 250, 196, 0);
+if (fl.w > 0) SDL_RenderFillRect(ren, &fl);
+SDL_Rect kn = { kx - 5, (int)cy - 17, 10, 34 };
+if (sel) color(ren, MM_NAVY); else color(ren, 255, 255, 255);
+SDL_RenderFillRect(ren, &kn);
+draw_text_f(ren, (float)vx, cy, f, buf, sel ? 24 : 255, sel ? 16 : 255, sel ? 104 : 255, 255);
+}
+static float pp_hint_item(SDL_Renderer *ren, const MenuTex *mt, float x, int cy, const SDL_Rect *icon, const char *glyph, const char *label, float f) {
+if (icon && mt->sheet) { SDL_Rect d = { (int)x, cy - 17, 34, 34 }; SDL_RenderCopy(ren, mt->sheet, icon, &d); x += 42.0f; }
+else if (glyph) { draw_text_f(ren, x, (float)cy, f * 1.25f, glyph, 250, 196, 0, 255); x += text_wf(glyph, f * 1.25f) + 12.0f; }
+draw_text_f(ren, x, (float)cy, f, label, 235, 235, 235, 255);
+return x + text_wf(label, f) + 30.0f;
+}
+static void pp_plaque(SDL_Renderer *ren, int ox, bool pause_sprite, const char *title) {
+SDL_Rect pl = { ox + MM_PAD, 34, MM_PANEL_W - 2 * MM_PAD, 100 };
+SDL_Rect shd = { pl.x + 3, pl.y + 6, pl.w, pl.h };
+menu_pill(ren, shd, 28, 1, 90, 30, 0, 110, 90, 30, 0, 110);
+menu_pill(ren, pl, 28, 5, MM_RED, 255, MM_NAVY, 245);
+SDL_Texture *ut = ui_tex(ren);
+if (pause_sprite && ut) {
+int h = 66, w = h * UI_PAUSE_SPR.w / UI_PAUSE_SPR.h;
+SDL_Rect d = { pl.x + (pl.w - w) / 2, pl.y + (pl.h - h) / 2, w, h };
+SDL_RenderCopy(ren, ut, &UI_PAUSE_SPR, &d);
+} else {
+draw_text_cf(ren, (float)(pl.x + pl.w / 2), (float)(pl.y + pl.h / 2), 60.0f / FONT_CAP, title, 250, 196, 0, 255);
+}
+}
+static void draw_pause_pad(SDL_Renderer *ren, int ox) {
+const MenuTex *mt = &mtex_drc;
+SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+const int bx = ox + MM_PAD, bw = MM_PANEL_W - 2 * MM_PAD;
+const SDL_Rect hint = { bx, 630, bw, 60 };
+if (pause_page == 1) {
+pp_plaque(ren, ox, false, "OPTIONS");
+static const char *NAME[3] = { "BGM", "SFX", "FPS COUNTER" };
+float f = fminf(32.0f / FONT_CAP, fit_f("FPS COUNTER", 210.0f));
+for (int i = 0; i < 3; i++) {
+SDL_Rect r = { bx, 170 + 96 * i, bw, 78 };
+pp_option_row(ren, r, NAME[i], i == 0 ? opt_bgm : i == 1 ? opt_sfx : (opt_fps ? 1 : 0), i == 2, opt_sel == i, f);
+}
+SDL_Rect back = { bx, 170 + 96 * 3 + 6, bw, 70 };
+pp_button(ren, back, "BACK", NULL, opt_sel == 3, 36.0f / FONT_CAP);
+menu_pill(ren, hint, 30, 3, MM_RED, 255, MM_NAVY, 238);
+float x = (float)(hint.x + 26), f2 = 20.0f / FONT_CAP; int cy = hint.y + hint.h / 2;
+x = pp_hint_item(ren, mt, x, cy, &SPR_BTN_A, NULL, "TOGGLE", f2);
+x = pp_hint_item(ren, mt, x, cy, &SPR_BTN_B, NULL, "BACK", f2);
+pp_hint_item(ren, mt, x, cy, NULL, "< >", "ADJUST", f2);
+} else {
+pp_plaque(ren, ox, true, "PAUSE");
+{   /* which stage is running */
+char sb[64]; snprintf(sb, sizeof sb, "STAGE  %s", STAGE_NAME[maze_idx]);
+float sf = fminf(22.0f / FONT_CAP, fit_f(sb, (float)bw));
+mm_text(ren, (float)ox + (float)MM_PANEL_W * 0.5f - text_wf(sb, sf) * 0.5f, 162.0f, sf, sb, 255, 255, 255);
+}
+static const char *ITEM[3] = { "RESUME", "OPTIONS", "RETURN TO MAIN MENU" };
+static const char *SUB[3]  = { "Back to the game", "BGM, SFX and FPS counter", "Leave this match" };
+float f = fminf(36.0f / FONT_CAP, fit_f("RETURN TO MAIN MENU", (float)(bw - 110)));
+for (int i = 0; i < 3; i++) {
+SDL_Rect r = { bx, 204 + 108 * i, bw, 88 };
+pp_button(ren, r, ITEM[i], SUB[i], pause_sel == i, f);
+}
+menu_pill(ren, hint, 30, 3, MM_RED, 255, MM_NAVY, 238);
+float x = (float)(hint.x + 30), f2 = 20.0f / FONT_CAP; int cy = hint.y + hint.h / 2;
+x = pp_hint_item(ren, mt, x, cy, &SPR_BTN_A, NULL, "SELECT", f2);
+pp_hint_item(ren, mt, x, cy, &SPR_BTN_B, NULL, "RESUME", f2);
+}
+SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+}
 static void draw_pause(SDL_Renderer *ren) {
 if (pause_t <= 0.001f) return;
 float e = pause_t; e = e * e * (3.0f - 2.0f * e);
@@ -7186,6 +7332,7 @@ int ox = (int)lerpf(-(float)(MM_PANEL_W + MM_DIV_W), 0.0f, e);
 SDL_Rect pn = { ox, 0, MM_PANEL_W, SCREEN_H }, dv = { ox + MM_PANEL_W, 0, MM_DIV_W, SCREEN_H };
 color(ren, MM_ORANGE); SDL_RenderFillRect(ren, &pn);
 color(ren, MM_RED);    SDL_RenderFillRect(ren, &dv);
+if (ren == drcRen) { draw_pause_pad(ren, ox); return; }   /* GamePad: the richer layout */
 if (pause_page == 1) { mm_draw_options_n(ren, ox, 3, opt_sel); return; }
 SDL_Texture *ut = ui_tex(ren);
 if (ut) {
@@ -7842,7 +7989,7 @@ if (net_desync_f >= 0) { char b[48]; snprintf(b, sizeof b, "OUT OF SYNC (FRAME %
 }
 static void draw_drc_dashboard(SDL_Renderer *ren) {
 char buf[32];
-{ MMTex *t = mm_modern_bg(ren); mm_modern_bar(ren, t); }
+mm_modern_bg(ren);   /* background only: no orange triangle and no Pac-Man chase on the GamePad dashboard */
 SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
 const GameTex *gt = game_tex_for(ren);
 /* ---- top band: goal, pellets left, lives (solo) / who is Pac-Man (versus) ---- */
@@ -7976,6 +8123,36 @@ color(ren, 0, 40, 140); SDL_RenderFillRect(ren, &area);
 draw_text_center(ren, area.x + area.w / 2, area.y + area.h / 2 - 12, 3, "LOOK AT THE TV SCREEN !", 120, 230, 255);
 }
 }
+/* SDL_CONTROLLERDEVICEREMOVED, handled BEFORE open_pads() closes the handle: if the controller belonged to a player in a local match,
+   remember which one it was and queue the trip back to the main menu (disc_apply() runs it as soon as no fade is in progress). */
+static void controller_lost(SDL_JoystickID id) {
+if (net_match) return;   /* online matches have their own disconnect handling */
+if (!(state == ST_ROLE || state == ST_PLAY || state == ST_TAKE || state == ST_DYING)) return;
+SDL_GameController *lost = NULL;
+for (int k = 0; k < 8; k++)
+if (pads[k] && SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(pads[k])) == id) { lost = pads[k]; break; }
+if (!lost) return;
+int idx = -1;
+for (int i = 0; i < phys_n; i++) if (phys_pad[i] == lost) { idx = i; break; }
+if (idx < 0) return;
+int who = -1, humans = humans_count();
+for (int p = 0; p < humans && p < NPLAYERS; p++) if (pad_of_player[p] == idx) { who = p; break; }
+if (who < 0) return;   /* a spare controller nobody is playing with */
+bool is_gp = name_has_gamepad(SDL_GameControllerName(lost));
+snprintf(disc_l1, sizeof disc_l1, "PLAYER %d %s DISCONNECTED", who + 1, is_gp ? "GAMEPAD" : "CONTROLLER");
+snprintf(disc_l2, sizeof disc_l2, "RETURNING TO THE MAIN MENU");
+disc_pending = true;
+}
+static void disc_apply(void) {
+if (!disc_pending || fade_dir != 0) return;
+disc_pending = false;
+if (!(state == ST_ROLE || state == ST_PLAY || state == ST_TAKE || state == ST_DYING)) return;   /* the match ended by itself meanwhile */
+disc_show = true; disc_t0 = 0;
+pause_leaving = true;   /* silences the match audio, same as RETURN TO MAIN MENU in the pause menu */
+stop_all_sfx();
+stage_music_fade(0.6f);
+trigger_transition(ST_MENU);
+}
 int main(int argc, char **argv) {
 (void)argc; (void)argv;
 if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_AUDIO) != 0) return 1;
@@ -8101,7 +8278,10 @@ if (kb_event(&e)) continue;   /* the software keyboard owns input while it is op
 if (e.type == SDL_QUIT) running = false;
 else if (e.type == SDL_APP_WILLENTERBACKGROUND || e.type == SDL_APP_DIDENTERBACKGROUND) app_set_bg(true);
 else if (e.type == SDL_APP_WILLENTERFOREGROUND || e.type == SDL_APP_DIDENTERFOREGROUND) app_set_bg(false);
-else if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_CONTROLLERDEVICEREMOVED || e.type == SDL_CONTROLLERDEVICEREMAPPED) open_pads();
+else if (e.type == SDL_CONTROLLERDEVICEADDED || e.type == SDL_CONTROLLERDEVICEREMOVED || e.type == SDL_CONTROLLERDEVICEREMAPPED) {
+if (e.type == SDL_CONTROLLERDEVICEREMOVED) controller_lost(e.cdevice.which);   /* before open_pads() drops the handle */
+open_pads();
+}
 else if (e.type == SDL_CONTROLLERAXISMOTION && e.caxis.axis == SDL_CONTROLLER_AXIS_LEFTY && fade_dir == 0
 && (state == ST_MENU || state == ST_PLAYER_SELECT || state == ST_SCORE_SELECT || state == ST_MAZE_SELECT || state == ST_ONLINE || state == ST_SHOP || paused)) {
 int v = e.caxis.value;
@@ -8171,6 +8351,7 @@ else chat_button(b);
 }
 }
 }
+disc_apply();   /* a controller dropped out of a local match: back to the main menu */
 if (app_bg) { SDL_Delay(50); continue; }   /* HOME menu is up: don't draw/present, the TV/GamePad buffers aren't ours right now (this was the flicker) */
 if (app_resumed) { app_resumed = false; prev_ticks = SDL_GetTicks(); acc_ms = 0.0; next_slot = 0; vsync_pending = 20; }   /* re-assert the (global) swap interval a few frames after the HOME menu, not in the very first frame back (that was risky) */
 if (vsync_pending > 0 && --vsync_pending == 0) SDL_RenderSetVSync(tvRen, 1);
@@ -8272,6 +8453,7 @@ SDL_SetRenderDrawBlendMode(tvRen, SDL_BLENDMODE_BLEND);
 SDL_RenderFillRect(tvRen, &fade);
 SDL_SetRenderDrawBlendMode(tvRen, SDL_BLENDMODE_NONE);
 }
+draw_disc_notice(tvRen);
 ach_draw_popup(tvRen);
 if (opt_fps) { SDL_Rect all = { 0, 0, SCREEN_W, SCREEN_H }; draw_text(tvRen, &all, 8, 6, 3, fps_txt, 255, 255, 0); draw_text(tvRen, &all, 8, 36, 3, time_txt, 255, 255, 0); }
 frame_time(1, &mark);
@@ -8311,6 +8493,7 @@ SDL_SetRenderDrawBlendMode(drcRen, SDL_BLENDMODE_BLEND);
 SDL_RenderFillRect(drcRen, &fade);
 SDL_SetRenderDrawBlendMode(drcRen, SDL_BLENDMODE_NONE);
 }
+draw_disc_notice(drcRen);
 ach_draw_popup(drcRen);
 frame_time(2, &mark);
 SDL_RenderPresent(drcRen);   /* GamePad first: copy only (PREVENT_SWAP), no flip yet */
