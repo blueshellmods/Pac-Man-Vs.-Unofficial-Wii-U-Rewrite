@@ -1,7 +1,7 @@
-version=0.2.1
+version=0.2.2
 url=https://github.com/blueshellmods/Pac-Man-Vs.-Unofficial-Wii-U-Rewrite/releases/download/v0.2.1/PacManVsTest.wuhb
 changelog:
-# What's new in 0.2.1
+# What's new in 0.2.2
 - A bugfix was implemented to try and fix controller connection issues.
 - New UI for the "How Many Players?" screen.
 - UI updates for gamepad during gameplay.
@@ -10,5 +10,6 @@ changelog:
 - Fix a game breaking bug where you can go through the outer walls of the maze if you change direction towards it in a split second of time. (was hard to do anyway, even though i found this bug accidentally during gameplay)
 
 # Older versions
+- 0.2.1: whos playing?
 - 0.2.0: banished the bugs!
 - 0.1.0: first public build.
