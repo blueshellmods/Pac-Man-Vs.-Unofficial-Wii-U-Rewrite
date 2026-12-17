@@ -1,5 +1,5 @@
 version=0.2.2
-url=https://github.com/blueshellmods/Pac-Man-Vs.-Unofficial-Wii-U-Rewrite/releases/download/v0.2.1/PacManVsTest.wuhb
+url=https://github.com/blueshellmods/Pac-Man-Vs.-Unofficial-Wii-U-Rewrite/releases/download/v0.2.2/PacManVsTest.wuhb
 changelog:
 # What's new in 0.2.2
 - A bugfix was implemented to try and fix controller connection issues.
